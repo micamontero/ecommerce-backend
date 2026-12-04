@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "AURA - Usuarios y Login",
+    "description": "Coleccion para el backend de AURA Coffee Roasters. Incluye login de administrador y cliente, listado de usuarios y registro. El login guarda el token en las variables adminToken / clientToken.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "URL", "value": "http://localhost:3000" },
+    { "key": "adminToken", "value": "" },
+    { "key": "clientToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (pm.response.code === 200 && data.token) {",
+              "  pm.collectionVariables.set('adminToken', data.token);",
+              "  pm.test('Login admin OK', () => pm.expect(data.user.role).to.eql('admin'));",
+              "} else {",
+              "  pm.test('Login admin OK', () => pm.expect(pm.response.code).to.eql(200));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@admin.com\",\n  \"password\": \"1234\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{URL}}/api/users/login"
+      }
+    },
+    {
+      "name": "Login Cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (pm.response.code === 200 && data.token) {",
+              "  pm.collectionVariables.set('clientToken', data.token);",
+              "  pm.test('Login cliente OK', () => pm.expect(data.user.role).to.eql('client'));",
+              "} else {",
+              "  pm.test('Login cliente OK', () => pm.expect(pm.response.code).to.eql(200));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cliente@cliente.com\",\n  \"password\": \"1234\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{URL}}/api/users/login"
+      }
+    },
+    {
+      "name": "Listar usuarios (admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.expect(pm.response.code).to.eql(200));",
+              "pm.test('Devuelve un array de usuarios', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{URL}}/api/users"
+      }
+    },
+    {
+      "name": "Registrar cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Creado o email ya existente', () => pm.expect([201, 409]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Usuario Nuevo\",\n  \"email\": \"nuevo@cliente.com\",\n  \"password\": \"1234\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{URL}}/api/users"
+      }
+    }
+  ]
+}
