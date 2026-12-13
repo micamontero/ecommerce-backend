@@ -18,7 +18,7 @@ Servidor con Node.js y Express que gestiona usuarios, productos, categorías, ó
 ## Instalación
 
 ```bash
-git clone https://github.com/tu-usuario/ecommerce-backend
+git clone https://github.com/micamontero/ecommerce-backend
 cd ecommerce-backend
 npm install
 cp .env.example .env     # completá los valores
