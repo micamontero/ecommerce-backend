@@ -99,3 +99,11 @@ El servidor queda en `http://localhost:3000`.
 - **Build Command:** `npm install`
 - **Start Command:** `node index.js`
 - Cargar todas las variables de entorno en el panel de Render (con `FRONTEND_URL` y `BACKEND_URL` reales).
+
+## Deploy en producción
+
+- Backend: https://ecommerce-backend-a5r8.onrender.com
+- Frontend: https://ecommerce-frontend-mix3.onrender.com
+- Repositorio frontend: https://github.com/micamontero/ecommerce-frontend
+
+> El plan gratuito de Render puede tardar unos segundos en responder tras inactividad.
