@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken'
 
-// Verifica el token JWT que manda el frontend en el header:  Authorization: Bearer <token>
+// Header esperado: Authorization: Bearer <token>
 export function verifyToken(req, res, next) {
   const authHeader = req.headers.authorization
   const token = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null
@@ -10,7 +10,6 @@ export function verifyToken(req, res, next) {
   }
 
   try {
-    // Si el token es válido devuelve el payload ({ id, role, iat, exp })
     req.user = jwt.verify(token, process.env.JWT_SECRET)
     next()
   } catch (error) {
@@ -18,5 +17,4 @@ export function verifyToken(req, res, next) {
   }
 }
 
-// Se usa DESPUÉS de verifyToken (necesita req.user)
 export { requireAdmin } from './admin.middleware.js'

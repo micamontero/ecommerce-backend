@@ -2,8 +2,7 @@ import multer from 'multer'
 import { CloudinaryStorage } from 'multer-storage-cloudinary'
 import cloudinary from '../config/cloudinary.js'
 
-// Multer sube el archivo directamente a Cloudinary (no se guarda nada en disco).
-// La URL pública queda en req.file.path
+// Cloudinary: el archivo no toca el disco; la URL pública queda en req.file.path
 const storage = new CloudinaryStorage({
   cloudinary,
   params: (req) => ({

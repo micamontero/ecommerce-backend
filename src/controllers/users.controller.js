@@ -4,7 +4,6 @@ import User from '../models/User.model.js'
 
 const SALT_ROUNDS = 10
 
-// Quita la contraseña y arma el objeto de usuario que se le devuelve al frontend
 function publicUser(user) {
   return {
     id: user._id,
@@ -18,7 +17,6 @@ function publicUser(user) {
   }
 }
 
-// POST /api/users  → registro
 export async function createUser(req, res) {
   const { name, email, password, birthDate, province } = req.body
 
@@ -33,8 +31,7 @@ export async function createUser(req, res) {
 
   const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS)
 
-  // El rol NO se toma del body: cualquiera que se registre es "client".
-  // (Si no, cualquiera podría crearse una cuenta admin mandando role: "admin")
+  // El rol no se toma del body: quien se registra siempre es "client"
   const user = await User.create({
     name,
     email,
@@ -47,7 +44,6 @@ export async function createUser(req, res) {
   res.status(201).json({ message: 'Usuario creado', user: publicUser(user) })
 }
 
-// POST /api/users/login
 export async function login(req, res) {
   const { email, password } = req.body
 
@@ -55,10 +51,9 @@ export async function login(req, res) {
     return res.status(400).json({ message: 'Email y contraseña son obligatorios' })
   }
 
-  // select('+password') porque en el modelo la contraseña viene oculta por defecto
+  // select('+password') porque en el modelo la contraseña está oculta por defecto
   const user = await User.findOne({ email: email.toLowerCase() }).select('+password')
 
-  // Mismo mensaje para "no existe" y "contraseña incorrecta": no damos pistas
   const validPassword = user && (await bcrypt.compare(password, user.password))
   if (!validPassword) {
     return res.status(401).json({ message: 'Email o contraseña incorrectos' })
@@ -73,13 +68,11 @@ export async function login(req, res) {
   res.json({ token, user: publicUser(user) })
 }
 
-// GET /api/users  (solo admin)
 export async function getUsers(req, res) {
   const users = await User.find().sort({ createdAt: -1 })
   res.json(users.map(publicUser))
 }
 
-// GET /api/users/:id  (el propio usuario o un admin)
 export async function getUserById(req, res) {
   if (req.user.id !== req.params.id && req.user.role !== 'admin') {
     return res.status(403).json({ message: 'No podés ver los datos de otro usuario' })
@@ -89,7 +82,6 @@ export async function getUserById(req, res) {
   res.json(publicUser(user))
 }
 
-// PUT /api/users/:id  (el propio usuario o un admin; admite imagen de avatar)
 export async function updateUser(req, res) {
   const isAdmin = req.user.role === 'admin'
   if (req.user.id !== req.params.id && !isAdmin) {
@@ -107,14 +99,12 @@ export async function updateUser(req, res) {
   if (province !== undefined) user.province = province
   if (password) user.password = await bcrypt.hash(password, SALT_ROUNDS)
   if (req.file) user.avatar = req.file.path
-  // Solo un admin puede cambiar roles
   if (role && isAdmin) user.role = role
 
   await user.save()
   res.json(publicUser(user))
 }
 
-// DELETE /api/users/:id  (solo admin)
 export async function deleteUser(req, res) {
   const user = await User.findByIdAndDelete(req.params.id)
   if (!user) return res.status(404).json({ message: 'Usuario no encontrado' })

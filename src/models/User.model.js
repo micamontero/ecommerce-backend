@@ -13,7 +13,6 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       trim: true
     },
-    // select: false → la contraseña (hasheada) nunca viaja en las consultas, salvo que se pida a propósito
     password: { 
       type: String, 
       required: [true, 'La contraseña es obligatoria'], 

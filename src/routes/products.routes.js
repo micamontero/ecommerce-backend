@@ -9,7 +9,6 @@ const router = Router()
 
 router.get('/', getProducts)
 router.get('/:id', getProductById)
-// verifyToken → requireAdmin → upload (sube la imagen a Cloudinary) → controller
 router.post('/', verifyToken, requireAdmin, upload.single('image'), createProduct)
 router.put('/:id', verifyToken, requireAdmin, upload.single('image'), updateProduct)
 router.delete('/:id', verifyToken, requireAdmin, deleteProduct)

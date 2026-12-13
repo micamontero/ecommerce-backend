@@ -1,5 +1,3 @@
-// Carga los datos de prueba. Se puede correr varias veces sin duplicar nada:
-//   npm run seed
 import 'dotenv/config'
 import bcrypt from 'bcrypt'
 import mongoose from 'mongoose'
